@@ -4,14 +4,13 @@
 
 # ========= PART 1 ================
 
-vector_plus_one = None     #-- Replace None with your lambda function
+vector_plus_one = lambda vec: [x + 1 for x in vec]     #-- Replace None with your lambda function
 
-collatz_steps = None     #-- Replace None with your lambda function
+collatz_steps = lambda lst: [(3 * x + 1) if (x % 2 == 1) else (x // 2) for x in lst if type(x) is int and x >= 1] #-- Replace None with your lambda function
 
-exchange_matrix = None     #-- Replace None with your lambda function
+exchange_matrix = lambda n: [[1 if row + col == n - 1 else 0 for col in range(n)]for row in range(n)]    #-- Replace None with your lambda function
 
-get_nonzero = None     #-- Replace None with your lambda function
-
+get_nonzero = lambda mat: [(r, c) for r, row in enumerate(mat) for c, val in enumerate(row) if val != 0]   #-- Replace None with your lambda function
 
 
 # ========= PART 2 ================
@@ -33,7 +32,14 @@ def mulDigits(num, fn):
         >>> mulDigits(679451254828822152, divByFour)
         8192
     """
-    pass
+    product = 1
+    current = abs(num)
+    while current > 0:
+        digit = current % 10
+        if fn(digit):
+            product *= digit
+        current //= 10
+    return product
 
 
 def getCount(x):
@@ -48,11 +54,17 @@ def getCount(x):
         >>> getCount(6)(-65062156)
         3
     """
-    pass
-
-
-
-
+    def count_in_num(num):
+        count = 0
+        current = abs(num)
+        if current == 0 and x == 0:
+            return 1
+        while current > 0:
+            if current % 10 == x:
+                count += 1
+            current //= 10
+        return count
+    return count_in_num
 
 
 class Dual_Iterator:
@@ -97,7 +109,9 @@ class Dual_Iterator:
         [2, 10, 8, 6, 4, 2, 10, 8, 6, 4, 2, 10]
     """
     def __init__(self, sequence):
-        pass
+        self.sequence = sequence
+        self.index = 0
+        self.step = 1
 
     
     def __iter__(self):  # Do not modify
@@ -105,15 +119,16 @@ class Dual_Iterator:
 
     
     def __next__(self):
-        pass
+        length = len(self.sequence)
+        value = self.sequence[self.index]
+        self.index = (self.index + self.step) % length
+        return value
 
 
     def reverse(self):
-        pass
-
-
-
-
+        length = len(self.sequence)
+        self.index = (self.index - 2 * self.step) % length
+        self.step *= -1
 
 
 
@@ -151,11 +166,14 @@ def frange(*args):
         raise TypeError(f'frange expected at most 3 arguments, got {len(args)}')
 
     # - YOUR CODE STARTS HERE
-
-
-
-
-
+    if step == 0:
+        raise ValueError('frange() arg 3 must not be zero')
+    index = 0
+    current = round(start + index * step, 10)
+    while (step > 0 and current < stop) or (step < 0 and current > stop):
+        yield current
+        index += 1
+        current = round(start + index * step, 10)
 
 
 # ========= TESTING ASSERTIONS FOR PART 1 - DO NOT MODIFY ================
@@ -194,15 +212,15 @@ def test_get_nonzero():
 def run_tests():
     # For Part 1
     #-- Uncomment function per function to test
-    #test_vector_plus_one()
-    #test_collatz_steps()
-    #test_exchange_matrix()
-    #test_get_nonzero()
+    test_vector_plus_one()
+    test_collatz_steps()
+    test_exchange_matrix()
+    test_get_nonzero()
 
     # For Part 2
     import doctest    
     # -- Run tests per function - Uncomment the next line to run doctest by function. Replace mulDigits with the name of the function you want to test
-    #doctest.run_docstring_examples(mulDigits, globals(), name='LAB8',verbose=True)   
+    doctest.run_docstring_examples(mulDigits, globals(), name='LAB8',verbose=True)   
 
 if __name__ == "__main__":
     run_tests()
